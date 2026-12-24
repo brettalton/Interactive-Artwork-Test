@@ -105,7 +105,7 @@ npm test
 
 Tests cover touch, mouse and keyboard input, interrupted strokes, blocked
 storage and clipboard access, independent embeds and the pixels in
-downloaded SVG and PNG files.
+SVG and PNG files captured just before download.
 
 The original repository did not specify a project licence. This branch
 does not add one.

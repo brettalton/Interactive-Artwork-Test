@@ -149,13 +149,22 @@ test( "an interrupted stroke leaves the last completed artwork and undo history 
     assert.ok( await page.isDisabled( "#undo" ) );
 } );
 
-// Decode the browser's download URLs without depending on the OS finishing a save.
-//
 test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeout: 60000 }, async t =>
 {
-    // Observe the real download events without starting the runner's native file saver.
+    const { page, loom } = await editor( t );
+
+    // Capture the actual file at the point the editor hands it to the browser.
     //
-    const { page, loom } = await editor( t, { acceptDownloads: false } );
+    await page.evaluate( () =>
+    {
+        HTMLAnchorElement.prototype.click = function ()
+        {
+            window.artwork = { url: this.href, name: this.download };
+        };
+    } );
+
+    // Use a palette with a different colour at nearly every column boundary.
+    //
     await page.check( "input[value=Original]" );
     await page.click( "#export" );
     const css = await page.inputValue( "#css" );
@@ -163,26 +172,18 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
 
     for ( const format of [ "png", "svg" ] )
     {
-        console.log( "Requesting " + format );
-        const [ download ] = await Promise.all( [
-            page.waitForEvent( "download" ),
-            page.click( "#" + format )
-        ] );
-        assert.equal( download.suggestedFilename(), "colour-loom." + format );
+        await page.click( "#" + format );
+        await page.waitForFunction( name => window.artwork?.name === name, "colour-loom." + format );
 
         // Check every horizontal pixel, including the transitions between adjacent stripes.
         //
-        console.log( "Decoding " + format );
-        const saved = await loom.evaluate( async ( element, url ) =>
+        const saved = await loom.evaluate( async element =>
         {
             const source = element.shadowRoot.querySelector( "canvas" );
             const expected = source.getContext( "2d" ).getImageData( 0, 0, source.width, 1 ).data;
             const image = new Image();
-            image.src = url;
-            await Promise.race( [
-                image.decode(),
-                new Promise( ( _, reject ) => setTimeout( () => reject( new Error( "Image decode timed out." ) ), 10000 ) )
-            ] );
+            image.src = window.artwork.url;
+            await image.decode();
 
             const canvas = document.createElement( "canvas" );
             canvas.width = image.width;
@@ -198,7 +199,7 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
             }
 
             return [ canvas.width, canvas.height ];
-        }, download.url() );
+        } );
         assert.deepEqual( saved, [ 2160, 1080 ] );
         console.log( format + " matched all 2160 pixels." );
     }
