@@ -1,0 +1,448 @@
+/* Keep the editor chrome independent of the embeddable canvas. */
+:root
+{
+    --paper: #f9f9f7;
+    --ink: #101012;
+    --line: #929296;
+    --space: clamp(1rem, 1.65vw, 2rem);
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 clamp(1rem, 1.25vw, 1.25rem)/1.35 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.015em;
+}
+
+*, *::before, *::after
+{
+    box-sizing: border-box;
+}
+
+body
+{
+    margin: 0 auto;
+    padding-inline: var(--space);
+    max-width: 128rem;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+}
+
+h1, h2, p, fieldset, legend, input, dd
+{
+    margin: 0;
+    padding: 0;
+}
+
+header, h1, .toolbar, button, footer, form, .formats
+{
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+}
+
+header, footer, form
+{
+    justify-content: space-between;
+}
+
+header
+{
+    padding: 0.8em 0.4em;
+    border-bottom: 1px solid var(--line);
+}
+
+h1
+{
+    font: 900 clamp(1.6rem, 2.65vw, 3rem)/1.1 "Arial Black", system-ui, sans-serif;
+    letter-spacing: -0.055em;
+    gap: 0.32em;
+}
+
+h1 img
+{
+    width: 1.6em;
+    height: auto;
+}
+
+button
+{
+    border: 1.5px solid;
+    background: transparent;
+    color: inherit;
+    font: 500 1.05rem/1.2 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.02em;
+    padding: 0.55em 0.85em;
+    border-radius: 0.42em;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.toolbar button, form button, footer button
+{
+    border-color: transparent;
+    font-weight: 600;
+}
+
+button svg
+{
+    width: 1.3em;
+    height: 1.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+#undo, #redo, form button
+{
+    padding: 0.42em;
+}
+
+#shuffle
+{
+    margin-inline: 0.6em;
+}
+
+#shuffle::before
+{
+    content: "";
+    border-left: 1px solid;
+    height: 1.75em;
+    margin: 0 0.85em 0 -1.25em;
+}
+
+.primary
+{
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+}
+
+button:disabled
+{
+    opacity: 0.38;
+    cursor: default;
+}
+
+button:enabled:hover
+{
+    background: #e4e4e2;
+}
+
+.primary:hover:enabled
+{
+    background: #35353c;
+}
+
+:focus-visible, .swatches input:focus-visible + span
+{
+    outline: 3px solid #2047d7;
+    outline-offset: 4px;
+}
+
+main
+{
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding-block: var(--space);
+    gap: var(--space);
+}
+
+/* Changing the viewport resizes only the display, never the drawing buffer. */
+colour-loom
+{
+    min-height: 16rem;
+    border-radius: 0.35rem;
+    box-shadow: 0 0 0 1px #0001;
+    contain: size;
+}
+
+.controls
+{
+    display: grid;
+    grid-template-columns: 1.73fr 1fr;
+    gap: calc(1.5 * var(--space));
+}
+
+fieldset
+{
+    min-width: 0;
+    border: 0;
+}
+
+legend, .brush label, dialog label
+{
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+.swatches
+{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space);
+    margin-top: 0.55rem;
+}
+
+.swatches label
+{
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 500;
+    position: relative;
+    padding-inline: 0.25em;
+}
+
+.swatches input
+{
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.swatches span
+{
+    display: block;
+    height: clamp(1.7rem, 5.2vh, 3rem);
+    border-radius: 0.2em;
+    margin-bottom: 0.4em;
+    background: linear-gradient(to right, var(--palette));
+}
+
+.swatches input:checked + span
+{
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink);
+}
+
+[value="Dusk"] + span
+{
+    --palette: #100e3c 10%, #1036d2 10% 20%, #4945df 20% 30%, #a180ef 30% 40%, #c21349 40% 50%, #fa6148 50% 60%, #ff9010 60% 70%, #ffdc57 70% 80%, #a60959 80% 90%, #240d29 90%;
+}
+
+[value="Tide"] + span
+{
+    --palette: #081b38 10%, #064276 10% 20%, #065b91 20% 30%, #126bb8 30% 40%, #0090b4 40% 50%, #36c2ba 50% 60%, #8bd6cd 60% 70%, #a1e9cd 70% 80%, #c2efde 80% 90%, #fceec3 90%;
+}
+
+[value="Citrus"] + span
+{
+    --palette: #063b2e 10%, #00863a 10% 20%, #68b92b 20% 30%, #c3e516 30% 40%, #fff141 40% 50%, #ffc000 50% 60%, #ff8000 60% 70%, #ff461b 70% 80%, #dc0e2d 80% 90%, #930636 90%;
+}
+
+[value="Original"] + span
+{
+    --palette: #8080ff 12%, #9299fa 12% 24%, #b0bbdf 24% 36%, #bfd8db 36% 48%, #90d5df 48% 60%, #59ded7 60% 72%, #3beee5 72% 84%, #00ffff 84%;
+}
+
+.brush
+{
+    display: grid;
+    grid-template-columns: 1fr 2ch auto;
+    align-items: center;
+    gap: 0.45rem 1rem;
+    border-left: 1px solid var(--line);
+    padding: 0.3rem 0 1rem var(--space);
+}
+
+.brush label
+{
+    grid-column: 1 / -1;
+}
+
+input[type="range"]
+{
+    --progress: 25%;
+    appearance: none;
+    background: linear-gradient(to right, black var(--progress), #adadad var(--progress)) center / 100% 0.23rem no-repeat;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    cursor: pointer;
+    accent-color: black;
+}
+
+input::-webkit-slider-thumb
+{
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    background: var(--ink);
+    border-radius: 50%;
+}
+
+input::-moz-range-thumb
+{
+    width: 1rem;
+    height: 1rem;
+    background: var(--ink);
+    border: 0;
+    border-radius: 50%;
+}
+
+footer
+{
+    border-top: 1px solid var(--line);
+    padding-block: 0.5em;
+    color: #46464c;
+}
+
+footer button
+{
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    padding-inline: 0;
+    font-size: 1em;
+    white-space: nowrap;
+}
+
+dialog
+{
+    width: min(28rem, 92vw);
+    border: 1px solid var(--ink);
+    border-radius: 0.65rem;
+    background: var(--paper);
+    color: inherit;
+    padding: 1.4rem;
+}
+
+dialog::backdrop
+{
+    background: #0c0d1880;
+}
+
+dialog > * + *, dl
+{
+    margin-top: 1rem;
+}
+
+dialog label, textarea
+{
+    display: block;
+}
+
+textarea
+{
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    margin-block: 0.6rem;
+    resize: vertical;
+}
+
+dt
+{
+    font-weight: 700;
+    margin-top: 0.65em;
+}
+
+.formats
+{
+    flex-wrap: wrap;
+}
+
+.formats button
+{
+    flex: auto;
+}
+
+@media (max-width: 58rem)
+{
+    .controls
+    {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .brush
+    {
+        grid-template-columns: auto 1fr 2ch auto;
+        border: 0;
+        padding: 0;
+    }
+
+    .brush label
+    {
+        grid-column: auto;
+    }
+
+    header
+    {
+        padding-inline: 0;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 42rem)
+{
+    header
+    {
+        padding-block: 0.85rem 0.35rem;
+    }
+
+    .toolbar
+    {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.25rem;
+    }
+
+    #shuffle
+    {
+        margin: 0;
+        padding-inline: 0.35em;
+    }
+
+    #shuffle::before
+    {
+        content: none;
+    }
+
+    .primary
+    {
+        padding-inline: 0.7em;
+    }
+
+    .swatches, .brush
+    {
+        gap: 0.6rem;
+    }
+
+    .brush
+    {
+        grid-template-columns: 1fr 2ch auto;
+        row-gap: 0;
+    }
+
+    .brush label
+    {
+        grid-column: 1 / 3;
+    }
+
+    #clear
+    {
+        grid-column: 3;
+        grid-row: 1 / 3;
+    }
+
+    footer
+    {
+        display: block;
+        font-size: 0.93rem;
+    }
+}
+
+@media (max-width: 23rem)
+{
+    #shuffle span
+    {
+        display: none;
+    }
+}
