@@ -151,7 +151,9 @@ test( "an interrupted stroke leaves the last completed artwork and undo history 
 //
 test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeout: 60000 }, async t =>
 {
-    const { page, loom } = await editor( t );
+    // Observe the real download events without starting the runner's native file saver.
+    //
+    const { page, loom } = await editor( t, { acceptDownloads: false } );
     await page.check( "input[value=Original]" );
     await page.click( "#export" );
     const css = await page.inputValue( "#css" );
@@ -161,7 +163,7 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
 
     for ( const format of [ "png", "svg" ] )
     {
-        t.diagnostic( "Requesting " + format );
+        console.log( "Requesting " + format );
         const [ download ] = await Promise.all( [
             page.waitForEvent( "download" ),
             page.click( "#" + format )
@@ -170,7 +172,7 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
 
         // Check every horizontal pixel, including the transitions between adjacent stripes.
         //
-        t.diagnostic( "Decoding " + format );
+        console.log( "Decoding " + format );
         const saved = await page.evaluate( async url =>
         {
             const image = new Image();
@@ -185,6 +187,7 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
             return [ canvas.width, canvas.height, Array.from( ctx.getImageData( 0, 0, canvas.width, 1 ).data ) ];
         }, download.url() );
         assert.deepEqual( saved, [ 2160, 1080, pixels ] );
+        console.log( format + " matched all 2160 pixels." );
     }
 
     await page.keyboard.press( "Escape" );
