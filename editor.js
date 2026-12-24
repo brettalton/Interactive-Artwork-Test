@@ -46,7 +46,7 @@ function saveDraft()
     }
     catch
     {
-        control( "hint" ).textContent = "Local storage is unavailable. Export to keep this artwork.";
+        control( "hint" ).textContent = "This browser can’t keep a draft. Use Save to keep your background.";
     }
 }
 
@@ -105,6 +105,7 @@ async function copyCSS()
     }
     catch
     {
+        field.hidden = false;
         field.focus();
         field.select();
         feedback.textContent = "CSS selected. Use your device’s Copy command.";
@@ -133,7 +134,12 @@ function startEditor()
 
     control( "export" ).addEventListener( "click", () =>
     {
-        control( "css" ).value = "background: " + loom.toCSS() + ";";
+        // Show the saved aspect ratio with the same stripes that will be copied.
+        //
+        const gradient = loom.toCSS();
+        control( "preview" ).style.backgroundImage = gradient;
+        control( "css" ).value = "background: " + gradient + ";";
+        control( "css" ).hidden = true;
         feedback.textContent = "";
         control( "save" ).showModal();
     } );

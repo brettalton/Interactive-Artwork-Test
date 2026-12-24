@@ -33,21 +33,21 @@ h1, h2, p, fieldset, legend, input, dd
     padding: 0;
 }
 
-header, h1, .toolbar, button, footer, form, .formats
+header, h1, .intro, .toolbar, button, footer, form, .formats
 {
     display: flex;
     align-items: center;
     gap: 0.6em;
 }
 
-header, footer, form
+header, .intro, footer, form
 {
     justify-content: space-between;
 }
 
 header
 {
-    padding: 0.8em 0.4em;
+    padding-block: 0.8em;
     border-bottom: 1px solid var(--line);
 }
 
@@ -80,7 +80,7 @@ button
     touch-action: manipulation;
 }
 
-.toolbar button, form button, footer button
+.toolbar button:not(#shuffle), form button, footer button
 {
     border-color: transparent;
     font-weight: 600;
@@ -97,22 +97,34 @@ button svg
     stroke-width: 1.8;
 }
 
-#undo, #redo, form button
+.toolbar button, form button
 {
-    padding: 0.42em;
+    padding: 0.45em 0.6em;
 }
 
 #shuffle
 {
-    margin-inline: 0.6em;
+    font-weight: 600;
 }
 
-#shuffle::before
+.intro h2
 {
-    content: "";
-    border-left: 1px solid;
-    height: 1.75em;
-    margin: 0 0.85em 0 -1.25em;
+    font-size: 1.25em;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin-bottom: 0.25em;
+}
+
+.intro p, #paint
+{
+    color: #46464c;
+}
+
+#paint
+{
+    margin-top: calc(var(--space) * -0.5);
+    font-size: 0.95em;
 }
 
 .primary
@@ -147,7 +159,7 @@ button:enabled:hover
 main
 {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
     padding-block: var(--space);
     gap: var(--space);
 }
@@ -155,7 +167,7 @@ main
 /* Changing the viewport resizes only the display, never the drawing buffer. */
 colour-loom
 {
-    min-height: 16rem;
+    min-height: 11rem;
     border-radius: 0.35rem;
     box-shadow: 0 0 0 1px #0001;
     contain: size;
@@ -323,16 +335,31 @@ dialog > * + *, dl
     margin-top: 1rem;
 }
 
-dialog label, textarea
+#preview
 {
-    display: block;
+    aspect-ratio: 2;
+    max-height: 27svh;
+    margin-inline: auto;
+    border-radius: 0.3rem;
+    box-shadow: 0 0 0 1px #0002;
+}
+
+dialog h2
+{
+    font-size: 1.35em;
+    line-height: 1.15;
+}
+
+#copy
+{
+    width: 100%;
 }
 
 textarea
 {
     width: 100%;
     padding: 0.5rem;
-    font-size: 0.85rem;
+    font-size: 1rem;
     margin-block: 0.6rem;
     resize: vertical;
 }
@@ -373,41 +400,50 @@ dt
         grid-column: auto;
     }
 
-    header
+    .intro
     {
-        padding-inline: 0;
-        flex-wrap: wrap;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .toolbar
+    {
+        justify-content: flex-start;
+        gap: 0.25rem;
     }
 }
 
 @media (max-width: 42rem)
 {
+    :root
+    {
+        scroll-padding-top: 4.5rem;
+    }
+
     header
     {
-        padding-block: 0.85rem 0.35rem;
+        position: sticky;
+        z-index: 1;
+        top: 0;
+        background: var(--paper);
+        padding-block: 0.65rem;
     }
 
     .toolbar
     {
-        width: 100%;
         justify-content: space-between;
-        gap: 0.25rem;
     }
 
-    #shuffle
+    .toolbar button, .primary
     {
-        margin: 0;
-        padding-inline: 0.35em;
+        padding-inline: 0.65em;
+        gap: 0.4em;
     }
 
-    #shuffle::before
+    button svg
     {
-        content: none;
-    }
-
-    .primary
-    {
-        padding-inline: 0.7em;
+        width: 1.1em;
+        height: 1.1em;
     }
 
     .swatches, .brush
@@ -437,12 +473,64 @@ dt
         display: block;
         font-size: 0.93rem;
     }
+
+    dialog
+    {
+        padding: 1rem;
+    }
 }
 
 @media (max-width: 23rem)
 {
-    #shuffle span
+    h1
     {
-        display: none;
+        font-size: 1.3rem;
+    }
+
+    .toolbar button
+    {
+        font-size: 1rem;
+        padding-inline: 0.38em;
+    }
+
+    .formats
+    {
+        gap: 0.35rem;
+    }
+
+    .formats button
+    {
+        padding-inline: 0.4em;
+    }
+}
+
+/* Landscape phones have space beside the preview for all three save actions. */
+@media (min-width: 38rem) and (max-height: 30rem)
+{
+    #save[open]
+    {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 0.6rem 1.25rem;
+        width: min(94vw, 46rem);
+        padding: 1rem;
+    }
+
+    #save > *
+    {
+        margin-block: 0;
+    }
+
+    #save form, #feedback, #css
+    {
+        grid-column: 1 / -1;
+    }
+
+    #preview
+    {
+        grid-row: 2 / 6;
+        align-self: center;
+        width: 100%;
+        max-height: none;
     }
 }

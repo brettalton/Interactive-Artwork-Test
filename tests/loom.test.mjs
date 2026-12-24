@@ -81,6 +81,46 @@ test( "touch, an adjustable brush and keyboard painting work at phone width", as
     assert.ok( await page.isDisabled( "#redo" ) );
 } );
 
+test( "a phone user can shuffle, recolour and save a background without drawing", async t =>
+{
+    const { page, value } = await editor( t, { hasTouch: true, viewport: { width: 320, height: 568 } } );
+    const initial = await value();
+
+    // A first visit should show the task and a usable first action without scrolling.
+    //
+    const instructions = await page.innerText( ".intro" );
+    assert.match( instructions, /background.*website.*slide/ );
+    assert.match( instructions, /Shuffle.*palette.*Save/ );
+
+    for ( const id of [ "#shuffle", "#export" ] )
+    {
+        const box = await page.locator( id ).boundingBox();
+        assert.ok( box.y >= 0 && box.y + box.height <= 568 && box.height >= 44 );
+    }
+
+    await page.tap( "#shuffle" );
+    const pattern = await value();
+    assert.notDeepEqual( pattern.tones, initial.tones );
+    await page.tap( "input[value=Tide]" );
+    assert.deepEqual( await value(), { ...pattern, palette: "Tide" } );
+    await page.tap( "#export" );
+    const preview = page.locator( "#preview" );
+    const box = await preview.boundingBox();
+    assert.ok( Math.abs( box.width - 2 * box.height ) < 1 );
+    const expected = await page.evaluate( () =>
+    {
+        const sample = document.createElement( "div" );
+        sample.style.cssText = document.querySelector( "#css" ).value;
+
+        return sample.style.backgroundImage;
+    } );
+    assert.match( expected, /^linear-gradient/ );
+    assert.equal( await preview.evaluate( el => el.style.backgroundImage ), expected );
+    assert.ok( await page.isHidden( "#css" ) );
+    await page.tap( "#save [aria-label=Close]" );
+    assert.ok( await page.isHidden( "#save" ) );
+} );
+
 test( "independent embeds work without the editor and reject invalid drafts", async t =>
 {
     const page = await browser.newPage();
@@ -123,9 +163,10 @@ test( "blocked storage and clipboard leave manual export usable", async t =>
     } );
     await page.reload();
     await page.click( "#shuffle" );
-    assert.match( await page.innerText( "#hint" ), /Export/ );
+    assert.match( await page.innerText( "#hint" ), /Save/ );
     await page.click( "#export" );
     await page.click( "#copy" );
+    assert.ok( await page.isVisible( "#css" ) );
     const selected = await page.locator( "#css" ).evaluate( el => el.value.slice( el.selectionStart, el.selectionEnd ) );
     assert.equal( selected, await loom.evaluate( el => "background: " + el.toCSS() + ";" ) );
 } );

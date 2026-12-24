@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Paint vertical bands of colour with a mouse, pen, touchscreen or keyboard. Save a PNG, SVG or CSS gradient locally.">
-    <title>Colour Loom | Interactive Artwork</title>
+    <meta name="description" content="Make a striped background for a website or slide. Shuffle a pattern, paint your own stripes and save a PNG, SVG or CSS background.">
+    <title>Colour Loom | Striped background maker</title>
     <link rel="icon" href="mark.svg">
     <link rel="stylesheet" href="editor.css">
     <script defer src="colour-loom.js"></script>
@@ -13,16 +13,23 @@
 <body>
     <header>
         <h1><img src="mark.svg" alt="" width="60" height="36">Colour Loom</h1>
-        <div class="toolbar" role="group" aria-label="Artwork">
-            <button id="undo" aria-label="Undo" title="Undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3 2 9l6 6M2 9h12a6 6 0 0 1 0 12h-4"/></svg></button>
-            <button id="redo" aria-label="Redo" title="Redo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 3 6 6-6 6m6-6H10a6 6 0 0 0 0 12h4"/></svg></button>
-            <button id="shuffle" aria-label="Shuffle" title="Shuffle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3c2 0 3.5-1.4 5-3.4M14 9c1.6-2 3-3 5-3h3m-4-4 4 4-4 4"/></svg><span>Shuffle</span></button>
-            <button id="export" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 14v6h18v-6"/></svg>Export</button>
-        </div>
+        <button id="export" class="primary" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 14v6h18v-6"/></svg>Save</button>
     </header>
 
     <main>
-        <colour-loom aria-label="Paint vertical stripes" aria-describedby="hint keys"></colour-loom>
+        <div class="intro">
+            <div>
+                <h2>Make a background for a website or slide.</h2>
+                <p>Try <strong>Shuffle</strong> for a new pattern. Pick a palette, then <strong>Save</strong> an image or copy the CSS.</p>
+            </div>
+            <div class="toolbar" role="group" aria-label="Edit pattern">
+                <button id="shuffle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3c2 0 3.5-1.4 5-3.4M14 9c1.6-2 3-3 5-3h3m-4-4 4 4-4 4"/></svg>Shuffle</button>
+                <button id="undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3 2 9l6 6M2 9h12a6 6 0 0 1 0 12h-4"/></svg>Undo</button>
+                <button id="redo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 3 6 6-6 6m6-6H10a6 6 0 0 0 0 12h4"/></svg>Redo</button>
+            </div>
+        </div>
+        <colour-loom aria-label="Paint vertical stripes" aria-describedby="paint keys"></colour-loom>
+        <p id="paint">Tap or drag to paint stripes. Move up or down to change colour.</p>
         <noscript>Enable JavaScript to draw and export artwork.</noscript>
 
         <div class="controls">
@@ -46,23 +53,24 @@
     </main>
 
     <footer>
-        <p id="hint">Drag across the canvas to paint. Move up or down to change colour.</p>
+        <p id="hint" role="status">Your artwork stays in this browser.</p>
         <button id="shortcuts"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/></svg>Keyboard shortcuts</button>
     </footer>
 
     <dialog id="save" aria-labelledby="save-title">
         <form method="dialog">
-            <h2 id="save-title">Export artwork</h2>
+            <h2 id="save-title">Save background</h2>
             <button aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
         </form>
-        <p>Save a 2160 × 1080 image or use the gradient in a stylesheet.</p>
+        <div id="preview" aria-hidden="true"></div>
+        <p>Use a 2160 × 1080 PNG for slides or an SVG for graphics that scale.</p>
         <div class="formats">
             <button id="png" class="primary">Save PNG</button>
             <button id="svg">Save SVG</button>
         </div>
-        <label for="css">CSS background</label>
-        <textarea id="css" rows="4" readonly spellcheck="false"></textarea>
+        <p>For a website, paste the background into a CSS rule.</p>
         <button id="copy">Copy CSS</button>
+        <textarea id="css" aria-label="CSS background" rows="3" readonly spellcheck="false" hidden></textarea>
         <p id="feedback" role="status"></p>
     </dialog>
 

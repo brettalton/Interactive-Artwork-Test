@@ -1,29 +1,34 @@
 # Colour Loom
 
-[Open the editor](https://colour-loom.brettalton-web-tools-review.pages.dev/) or
-run it locally. Paint full-height colour bands with a mouse, pen,
-touchscreen or keyboard. Export a PNG, an SVG or a CSS background.
-The editor works offline from a local checkout.
+[Make a striped background](https://colour-loom.brettalton-web-tools-review.pages.dev/)
+for a website or slide. Start from a pattern, recolour it and save an
+image or a CSS background. The editor runs entirely in your browser.
 
-## Make a background
+## Try it on a phone
+
+1. Tap **Shuffle** to try a different pattern. **Undo** brings the last one back.
+2. Pick **Tide** to turn the same pattern blue. Try **Citrus** for warmer stripes.
+3. Tap a stripe or drag across the pattern to paint. Move up or down to
+   change colour. The brush width controls how many stripes you paint at once.
+4. Tap **Save** to see the finished background. Pick **Save PNG** for a slide,
+   **Save SVG** for a scalable graphic or **Copy CSS** for a website.
+
+Paste the copied `background` declaration into a style rule. If clipboard
+access is disabled, the editor selects the CSS for manual copying.
+The canvas fits the screen. Saved images have a 2:1 aspect ratio and
+the PNG is 2160 × 1080 pixels.
+
+## Run offline
 
 ```sh
-git clone -b colour-loom https://github.com/brettalton/Interactive-Artwork-Test.git
+git clone https://github.com/brettalton/Interactive-Artwork-Test.git
 cd Interactive-Artwork-Test
 ```
 
-Open `index.html` in your browser. Pick a palette and a brush width.
-Tap once to place a stripe or drag to paint several. Horizontal position
-selects the stripe and vertical position selects the colour. Switching
-palettes recolours the same composition. **Undo** reverses a whole stroke,
+Open `index.html` in your browser. No server or build step is needed.
+**Undo** reverses a whole stroke,
 palette change, shuffle or clear. The last 40 changes are available until
 the page closes or reloads.
-
-Use **Export** to save a 2160 × 1080 PNG or a scalable SVG. The preview
-stretches to fit the screen. The exported image uses a 2:1 aspect ratio.
-For a web page, choose **Copy CSS** and paste the resulting `background`
-declaration into a style rule. With clipboard access disabled, the editor
-selects the text for manual copying.
 
 The editor keeps one draft in local browser storage when available.
 It sends no artwork to a server. A private window, a different file path
@@ -36,7 +41,7 @@ or clearing site data may lose the draft. Export artwork you want to keep.
 | Up / Down | Change the colour |
 | Space or Enter | Paint at the current position |
 | Ctrl or Cmd + Z | Undo, or redo with Shift |
-| Escape | Close the help or export dialog |
+| Escape | Close the help or save dialog |
 
 ## Embed the canvas
 
@@ -85,15 +90,7 @@ Tide 360
 | `toSVG()` | Standalone SVG markup |
 | `await banner.toPNG()` | PNG Blob |
 
-## Background and tests
-
-The [2012 experiment](https://github.com/brettalton/Interactive-Artwork-Test/tree/97f532c84b5fd713d5a9a0793b8b62e786e3365e)
-appended a strip for each mouse movement until the viewport filled.
-The Original palette preserves its green, blue and opacity mapping.
-This version uses a single drawing surface and
-[Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events/Using_Pointer_Events)
-in place of jQuery. Individual taps and keyboard controls also work
-[without dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+## Test the editor
 
 Browser tests require Node.js 20 or later, npm and an installed Google
 Chrome. Playwright Core is a development dependency only.
@@ -107,5 +104,7 @@ Tests cover touch, mouse and keyboard input, interrupted strokes, blocked
 storage and clipboard access, independent embeds and the pixels in
 SVG and PNG files captured just before download.
 
-The original repository did not specify a project licence. This branch
-does not add one.
+## Licence
+
+[MIT](LICENSE). Keep the licence notice with the component when copying
+or bundling it into a project. The notice is included in `colour-loom.js`.
