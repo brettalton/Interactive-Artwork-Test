@@ -6,7 +6,9 @@ let browser;
 
 before( async () =>
 {
-    browser = await chromium.launch( { channel: "chrome" } );
+    // Use a consistent colour profile even on runners without a physical display.
+    //
+    browser = await chromium.launch( { channel: "chrome", args: [ "--force-color-profile=srgb" ] } );
 } );
 
 after( async () =>
@@ -158,8 +160,6 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
     await page.click( "#export" );
     const css = await page.inputValue( "#css" );
     assert.equal( css, await loom.evaluate( el => "background: " + el.toCSS() + ";" ) );
-    const pixels = await loom.evaluate( el => Array.from( el.shadowRoot.querySelector( "canvas" )
-        .getContext( "2d" ).getImageData( 0, 0, 2160, 1 ).data ) );
 
     for ( const format of [ "png", "svg" ] )
     {
@@ -173,20 +173,33 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeo
         // Check every horizontal pixel, including the transitions between adjacent stripes.
         //
         console.log( "Decoding " + format );
-        const saved = await page.evaluate( async url =>
+        const saved = await loom.evaluate( async ( element, url ) =>
         {
+            const source = element.shadowRoot.querySelector( "canvas" );
+            const expected = source.getContext( "2d" ).getImageData( 0, 0, source.width, 1 ).data;
             const image = new Image();
             image.src = url;
-            await image.decode();
+            await Promise.race( [
+                image.decode(),
+                new Promise( ( _, reject ) => setTimeout( () => reject( new Error( "Image decode timed out." ) ), 10000 ) )
+            ] );
+
             const canvas = document.createElement( "canvas" );
             canvas.width = image.width;
             canvas.height = image.height;
-            const ctx = canvas.getContext( "2d" );
+            const ctx = canvas.getContext( "2d", { willReadFrequently: true } );
             ctx.drawImage( image, 0, 0 );
+            const pixels = ctx.getImageData( 0, 0, canvas.width, 1 ).data;
+            const index = pixels.findIndex( ( value, i ) => value !== expected[i] );
 
-            return [ canvas.width, canvas.height, Array.from( ctx.getImageData( 0, 0, canvas.width, 1 ).data ) ];
+            if ( index !== -1 )
+            {
+                throw new Error( `Byte ${index} was ${pixels[index]}, expected ${expected[index]}.` );
+            }
+
+            return [ canvas.width, canvas.height ];
         }, download.url() );
-        assert.deepEqual( saved, [ 2160, 1080, pixels ] );
+        assert.deepEqual( saved, [ 2160, 1080 ] );
         console.log( format + " matched all 2160 pixels." );
     }
 
