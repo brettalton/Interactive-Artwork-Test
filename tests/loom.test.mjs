@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 
@@ -18,6 +17,7 @@ after( async () =>
 async function editor( t, options = {} )
 {
     const page = await browser.newPage( options );
+    page.setDefaultTimeout( 15000 );
     const errors = [];
     page.on( "pageerror", error => errors.push( error.message ) );
     page.on( "requestfailed", request => errors.push( request.url() ) );
@@ -147,9 +147,9 @@ test( "an interrupted stroke leaves the last completed artwork and undo history 
     assert.ok( await page.isDisabled( "#undo" ) );
 } );
 
-// Decode both real downloads and compare the same scanline across all 2160 pixels.
+// Decode the browser's download URLs without depending on the OS finishing a save.
 //
-test( "SVG and PNG match the canvas and CSS stays valid after clearing", async t =>
+test( "SVG and PNG match the canvas and CSS stays valid after clearing", { timeout: 60000 }, async t =>
 {
     const { page, loom } = await editor( t );
     await page.check( "input[value=Original]" );
@@ -161,12 +161,16 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", async t
 
     for ( const format of [ "png", "svg" ] )
     {
-        const received = page.waitForEvent( "download" );
-        await page.click( "#" + format );
-        const download = await received;
+        t.diagnostic( "Requesting " + format );
+        const [ download ] = await Promise.all( [
+            page.waitForEvent( "download" ),
+            page.click( "#" + format )
+        ] );
         assert.equal( download.suggestedFilename(), "colour-loom." + format );
-        const bytes = await readFile( await download.path() );
-        const mime = format === "svg" ? "image/svg+xml" : "image/png";
+
+        // Check every horizontal pixel, including the transitions between adjacent stripes.
+        //
+        t.diagnostic( "Decoding " + format );
         const saved = await page.evaluate( async url =>
         {
             const image = new Image();
@@ -179,7 +183,7 @@ test( "SVG and PNG match the canvas and CSS stays valid after clearing", async t
             ctx.drawImage( image, 0, 0 );
 
             return [ canvas.width, canvas.height, Array.from( ctx.getImageData( 0, 0, canvas.width, 1 ).data ) ];
-        }, `data:${mime};base64,${bytes.toString( "base64" )}` );
+        }, download.url() );
         assert.deepEqual( saved, [ 2160, 1080, pixels ] );
     }
 
